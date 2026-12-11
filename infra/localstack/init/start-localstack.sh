@@ -45,6 +45,23 @@ else
   echo "S3 bucket created: cads-internal-bucket"
 fi
 
+## Create Reports Bucket
+REPORTS_BUCKET_NAME="cads-reports-bucket"
+
+existing_reports_bucket=$(awslocal s3api list-buckets \
+  --query "Buckets[?Name=='$REPORTS_BUCKET_NAME'].Name" \
+  --output text)
+
+if [ "$existing_reports_bucket" == "$REPORTS_BUCKET_NAME" ]; then
+  echo "S3 bucket already exists: $REPORTS_BUCKET_NAME"
+else
+  awslocal s3api create-bucket \
+    --bucket "$REPORTS_BUCKET_NAME" \
+    --region eu-west-2 \
+    --create-bucket-configuration LocationConstraint=eu-west-2
+  echo "S3 bucket created: cads-reports-bucket"
+fi
+
 # SQS
 echo "Creating SQS resources..."
 
